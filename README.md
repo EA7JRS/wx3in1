@@ -64,11 +64,18 @@ python3 tools/wx3cfg.py check --json mi_estacion.cfg
 
 - Los rangos y formatos que valida el Configurador v1.13: indicativo, SSID, coordenadas, TX delay, rutas n-N, intervalos, IP, puertos, longitud de mensajes y caracteres no permitidos.
 - El usuario y el **passcode APRS-IS** del indicativo.
-- Las reglas WIDEn-N con n>2, la ruta polaca SP con indicativos de otros países y los servidores APRS-IS y NTP polacos.
+- El **indicativo**: de 3 a 6 letras y cifras, con al menos una de cada.
+- Las **rutas** de todo lo que el equipo emite (balizas, SmartBeaconing, meteorología, telemetría y lo que pasa de APRS-IS a RF): `RELAY`, `WIDE` y `TRACE` del paradigma antiguo, `WIDE2` sin saltos, `WIDE1-2`, o más de `WIDE2-2`. Solo mira las de lo que está activado.
+- Las reglas del digipetidor: WIDEn-N con n>2, `TRACE` y `RELAY`, la ruta polaca SP con indicativos de otros países; y los servidores APRS-IS y NTP polacos.
+- El **filtro APRS-IS** cuando se pasan paquetes a RF: más de 150 km, o tipos sin límite de distancia (`t/poimqstunw` pide el tráfico de todo el mundo).
 - Las contraseñas admin/admin y el servidor APRS-IS simple abierto a T2/RF.
 - Las incoherencias entre funciones: SmartBeaconing sin GPS o con Bluetooth, cadenas `<temp>`/`<gps…>`/`<gamma>` sin el dispositivo, Weather Underground sin estación, puertos serie duplicados…
 
 **`fix`** escribe una copia respetando la codificación, los finales de línea y el orden de las claves, así que el archivo se carga sin problemas con “Read from file” en el Configurador oficial. Solo hace correcciones seguras: usuario y passcode APRS-IS, WIDEn-N a n≤2, desactivar la ruta SP y cambiar los servidores APRS-IS y NTP polacos por los del país del indicativo. Con `--random-passwords` cambia admin/admin por contraseñas aleatorias y las muestra una sola vez. Con `--keep-digi` no toca las reglas del digipetidor.
+
+### Las mismas reglas que el resto de equipos
+
+El passcode, la validez del indicativo y el veredicto de una ruta son los del núcleo común de EA7JRS (`aprs-core`, implementación de referencia en C), el mismo que usan la app APRS LoRa+, S.A.T.-APRS+ y el iGate. [`tests/vectors/rules.tsv`](tests/vectors/rules.tsv) es su archivo de casos, copiado tal cual: un cambio se hace primero allí. En VHF una ruta admite hasta 3 saltos.
 
 ## Plantilla EA
 
@@ -130,7 +137,7 @@ Documentation and tools for the **Microsat WX3in1 Plus 2.0** APRS digipeater / I
 
 - **Manuals**: [English](docs/manual/wx3in1plus20_v113_manual_english.pdf) and [Spanish](docs/manual/wx3in1plus20_v113_manual_espanol.pdf). The original Microsat manual (15 March 2016) covers firmware v1.09. This revision adds GPS SmartBeaconing, beacon “Enable if” conditions, statistics upload, 20-entry callsign filter, 24-entry APRS-IS→RF filter, new telemetry sources, the Weather Underground fix and features that were never documented. It also adds a change history and a table of the Configurator value ranges, and fixes errors of the original (e.g. lat/long “YY.ZZ” are minutes and hundredths of a minute). Screenshots of the changed tabs are reconstructed from the form definitions inside the v1.13 Configurator executable.
 - **Quick start guide** (Spanish): [docs/guia-rapida](docs/guia-rapida/wx3in1plus20_guia_rapida.pdf).
-- **wx3cfg** (`tools/wx3cfg.py`, Python 3.8+, no dependencies): `check` validates a `.cfg` file with the Configurator v1.13 rules plus APRS good practice (APRS-IS passcode, WIDEn-N n≤2, foreign state paths, default passwords, feature conflicts). `fix` writes a corrected copy that keeps encoding, line endings and key order, so the official Configurator loads it with “Read from file”. `passcode` prints the APRS-IS passcode of a callsign, and `show` prints a file with combo values in words. `check --json` gives a machine-readable result plus a summary of the station functions (used by S.A.T.-APRS+). Use `--lang en` for English output.
+- **wx3cfg** (`tools/wx3cfg.py`, Python 3.8+, no dependencies): `check` validates a `.cfg` file with the Configurator v1.13 rules plus APRS good practice (callsign form, APRS-IS passcode, the paths of everything the unit transmits under the New-N paradigm, WIDEn-N n≤2, foreign state paths, APRS-IS filters with no distance limit, default passwords, feature conflicts). Passcode, callsign and path rules are the ones shared by all EA7JRS programs; `tests/vectors/rules.tsv` holds their common test cases. `fix` writes a corrected copy that keeps encoding, line endings and key order, so the official Configurator loads it with “Read from file”. `passcode` prints the APRS-IS passcode of a callsign, and `show` prints a file with combo values in words. `check --json` gives a machine-readable result plus a summary of the station functions (used by S.A.T.-APRS+). Use `--lang en` for English output.
 - **EA template**: `config/wx3in1plus20_EA_plantilla.cfg`, the v1.13 default with WIDEn-N n≤2, SP path off, euro/rotate.aprs2.net, Spanish NTP pool, WIDE2-1 paths and no weather station, thermometer or GPS.
 - **Rebuild**: `cd manual-src && python3 build.py all` (Playwright + Chromium, pypdf, pdftotext, Carlito font). To redraw the reconstructed screenshots, extract the forms from your own copy of the Configurator with `tools/extract_forms.py`. The Configurator and firmware are **not included**: get them from Microsat.
 
