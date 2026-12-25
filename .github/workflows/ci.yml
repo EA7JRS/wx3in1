@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Manuel - EA7JRS
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  wx3cfg:
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-22.04, python: "3.8" }
+          - { os: ubuntu-latest, python: "3.x" }
+          - { os: windows-latest, python: "3.x" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Pruebas, con los casos comunes de aprs-core
+        run: python -W error -m unittest discover -s tests -v
+      - name: La plantilla se corrige y queda sin avisos
+        run: |
+          python tools/wx3cfg.py --lang en fix config/wx3in1plus20_EA_plantilla.cfg -o estacion.cfg --callsign EA7XXX-10 --lat 3631.20N --lon 00612.30W --random-passwords
+          python tools/wx3cfg.py --lang en check estacion.cfg
